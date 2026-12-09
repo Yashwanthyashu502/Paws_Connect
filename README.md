@@ -6,9 +6,10 @@
 
 - **Monorepo:** `pnpm` workspaces (`apps/web`, `apps/api`, `packages/shared`)
 - **Frontend (`apps/web`):** React 18, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, PWA (`vite-plugin-pwa`)
-- **Backend (`apps/api`):** NestJS, TypeScript, Prisma ORM
+- **Backend (`apps/api`):** NestJS, TypeScript, Prisma ORM, Sharp (WebP resize on upload)
 - **Database & Storage:** PostgreSQL (Supabase free tier) + Supabase Storage (local filesystem fallback in dev)
-- **Validation (`packages/shared`):** Zod schemas & shared types
+- **Validation (`packages/shared`):** Zod schemas, price-blocking rules & shared types
+- **Tests:** Jest + Supertest (`apps/api`), Vitest + React Testing Library (`apps/web`, `packages/shared`)
 
 ## Local Setup
 
@@ -22,7 +23,7 @@
    cp .env.example .env
    cp .env.example apps/api/.env
    ```
-   Fill in `DATABASE_URL` and `DIRECT_URL` from your Supabase project (or local PostgreSQL instance).
+   Fill in `DATABASE_URL` and `DIRECT_URL` from your Supabase project (or local PostgreSQL).
 
 3. **Generate Prisma client & run migrations:**
    ```bash
@@ -36,11 +37,27 @@
    ```
    - Web: `http://localhost:5173`
    - API: `http://localhost:3001/api/v1`
+   - In local dev (`OTP_PROVIDER=console`), OTP codes are printed to the API server console.
 
-5. **Run checks:**
+5. **Run all checks:**
    ```bash
    pnpm lint
    pnpm typecheck
    pnpm test
    pnpm build
    ```
+
+## Free-Tier Deployment Guide
+
+- **Database & Photo Storage (Supabase Free Tier):**
+  1. Create a Supabase project and copy the Connection Pooler string (`DATABASE_URL`) and Direct connection string (`DIRECT_URL`).
+  2. Create a public Storage bucket named `pet-photos`.
+  3. Run `pnpm db:migrate` against your Supabase database.
+- **API (`apps/api` on Render):**
+  - Build command: `pnpm install && pnpm --filter @pawsconnect/shared build && pnpm --filter @pawsconnect/api db:generate && pnpm --filter @pawsconnect/api build`
+  - Start command: `node apps/api/dist/main.js`
+  - Set `NODE_ENV=production`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `WEB_ORIGIN`, `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=pet-photos`.
+- **Web (`apps/web` on Vercel or Netlify):**
+  - Build command: `pnpm --filter @pawsconnect/shared build && pnpm --filter @pawsconnect/web build`
+  - Output directory: `apps/web/dist`
+  - Set `VITE_API_URL=https://<your-render-api>/api/v1` (SPA fallback files `vercel.json` and `public/_redirects` are already included).

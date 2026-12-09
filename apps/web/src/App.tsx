@@ -1,39 +1,88 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { RequireAuth } from './components/RequireAuth';
+import { AuthProvider } from './lib/auth';
+import { AdminReportsPage } from './pages/AdminReportsPage';
+import { BrowsePage } from './pages/BrowsePage';
+import { HomePage } from './pages/HomePage';
+import { ListPetPage } from './pages/ListPetPage';
+import { LoginPage } from './pages/LoginPage';
+import { MyListingsPage } from './pages/MyListingsPage';
+import { MyRequestsPage } from './pages/MyRequestsPage';
+import { PetDetailPage } from './pages/PetDetailPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SafetyGuidePage } from './pages/SafetyGuidePage';
 
-function HomePlaceholder(): JSX.Element {
+export function AppRoutes(): JSX.Element {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-brand-ink text-white">
-      <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
-        <span className="text-brand-blue">Adopt.</span>{' '}
-        <span className="text-brand-orange">Don&apos;t Buy.</span>
-      </h1>
-      <p className="mt-4 max-w-md text-stone-300">
-        Free pet rehoming and adoption in Mangaluru. Verified owners, zero fees.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3 justify-center">
-        <Link
-          to="/browse"
-          className="rounded-full bg-brand-gold px-6 py-3 font-semibold text-brand-ink"
-        >
-          Browse Pets
-        </Link>
-        <Link
-          to="/list"
-          className="rounded-full bg-brand-green px-6 py-3 font-semibold text-white"
-        >
-          List a Pet
-        </Link>
-      </div>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/browse" element={<BrowsePage />} />
+        <Route path="/pets/:id" element={<PetDetailPage />} />
+        <Route path="/safety" element={<SafetyGuidePage />} />
+
+        <Route
+          path="/list"
+          element={
+            <RequireAuth>
+              <ListPetPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/pets/:id/edit"
+          element={
+            <RequireAuth>
+              <ListPetPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/my-listings"
+          element={
+            <RequireAuth>
+              <MyListingsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/my-requests"
+          element={
+            <RequireAuth>
+              <MyRequestsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <ProfilePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <RequireAuth requireAdmin>
+              <AdminReportsPage />
+            </RequireAuth>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
 
 export function App(): JSX.Element {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<HomePlaceholder />} />
-      </Routes>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
