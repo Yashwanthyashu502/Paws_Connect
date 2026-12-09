@@ -6,7 +6,21 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/http-exception.filter';
 
+function loadLocalEnv(): void {
+  const candidates = [
+    join(process.cwd(), '.env'),
+    join(process.cwd(), '..', '..', '.env'),
+  ];
+  for (const envPath of candidates) {
+    if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+      process.loadEnvFile(envPath);
+      break;
+    }
+  }
+}
+
 async function bootstrap(): Promise<void> {
+  loadLocalEnv();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.setGlobalPrefix('api/v1');
