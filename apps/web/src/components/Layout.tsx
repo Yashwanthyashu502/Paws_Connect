@@ -2,7 +2,6 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   HeartHandshake,
   Home,
-  PawPrint,
   PlusCircle,
   Search,
   ShieldCheck,
@@ -14,7 +13,7 @@ export function Layout(): JSX.Element {
   const { user } = useAuth();
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium transition-colors ${
+    `text-xs tracking-[0.2em] uppercase font-medium transition-colors ${
       isActive ? 'text-brand-gold' : 'text-stone-200 hover:text-white'
     }`;
 
@@ -25,12 +24,14 @@ export function Layout(): JSX.Element {
 
   return (
     <div className="min-h-screen flex flex-col bg-brand-cream text-brand-ink pb-16 md:pb-0">
-      <header className="sticky top-0 z-30 bg-brand-ink/95 backdrop-blur border-b border-stone-800 text-white">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-stone-800 border border-stone-700">
-              <PawPrint className="h-4 w-4 text-brand-orange" />
-            </span>
+      <header className="sticky top-0 z-30 bg-brand-ink/90 backdrop-blur-md border-b border-white/10 text-white">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <img
+              src="/assets/paws-cat-logo.webp"
+              alt="PawsConnect"
+              className="h-9 w-9 rounded-full object-cover border border-white/20"
+            />
             <span className="font-display text-lg font-bold tracking-tight">
               <span className="text-brand-blue">Paws</span>
               <span className="text-brand-orange">Connect</span>
@@ -39,7 +40,7 @@ export function Layout(): JSX.Element {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6"
+            className="hidden md:flex items-center gap-7"
           >
             <NavLink to="/" end className={navClass}>
               Home
@@ -51,7 +52,7 @@ export function Layout(): JSX.Element {
               List a Pet
             </NavLink>
             <NavLink to="/safety" className={navClass}>
-              Safety Guide
+              Safety
             </NavLink>
             {user && (
               <>
@@ -59,7 +60,7 @@ export function Layout(): JSX.Element {
                   My Listings
                 </NavLink>
                 <NavLink to="/my-requests" className={navClass}>
-                  My Requests
+                  Requests
                 </NavLink>
               </>
             )}
@@ -73,9 +74,18 @@ export function Layout(): JSX.Element {
           <div className="flex items-center gap-2">
             <Link
               to={user ? '/profile' : '/login'}
-              className="inline-flex items-center gap-1.5 rounded-full bg-stone-800 hover:bg-stone-700 px-3 py-1.5 text-sm font-medium text-white border border-stone-700"
+              aria-label={user ? 'Open profile' : 'Log in'}
+              className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-sm font-medium text-white border border-white/20 transition-colors"
             >
-              <UserCircle2 className="h-4 w-4 text-brand-gold" />
+              {user ? (
+                <img
+                  src="/assets/profile-mascot.webp"
+                  alt=""
+                  className="h-5 w-5 rounded-full object-cover"
+                />
+              ) : (
+                <UserCircle2 className="h-4 w-4 text-brand-gold" />
+              )}
               <span>{user ? user.name?.split(' ')[0] ?? 'Profile' : 'Log in'}</span>
             </Link>
           </div>
