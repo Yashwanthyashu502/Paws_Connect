@@ -1,0 +1,21 @@
+{
+  "name": "pawsconnect",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --stream -r dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "pretypecheck": "pnpm --filter @pawsconnect/shared build",
+    "typecheck": "pnpm -r typecheck",
+    "pretest": "pnpm --filter @pawsconnect/shared build",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @pawsconnect/api db:generate",
+    "db:migrate": "pnpm --filter @pawsconnect/api db:migrate",
+    "db:seed": "pnpm --filter @pawsconnect/api db:seed"
+  }
+}

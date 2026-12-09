@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PetType {
+  dog
+  cat
+  bird
+  other
+
+  @@map("pet_type")
+}
+
+enum PetGender {
+  male
+  female
+  unknown
+
+  @@map("pet_gender")
+}
+
+enum YesNoUnknown {
+  yes
+  no
+  partially
+  unknown
+
+  @@map("yes_no_unknown")
+}
+
+enum PetStatus {
+  available
+  reserved
+  adopted
+  removed
+
+  @@map("pet_status")
+}
+
+enum RequestStatus {
+  pending
+  approved
+  declined
+  cancelled
+
+  @@map("request_status")
+}
+
+enum UserRole {
+  user
+  admin
+
+  @@map("user_role")
+}
+
+model User {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone         String    @unique @db.VarChar(15)
+  name          String?   @db.VarChar(60)
+  city          String?   @db.VarChar(40)
+  role          UserRole  @default(user)
+  phoneVerified Boolean   @default(false) @map("phone_verified")
+  isBlocked     Boolean   @default(false) @map("is_blocked")
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz()
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  pets          Pet[]
+  visitRequests VisitRequest[]
+  reports       Report[]
+
+  @@map("users")
+}
+
+model OtpCode {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone     String    @db.VarChar(15)
+  codeHash  String    @map("code_hash")
+  attempts  Int       @default(0)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz()
+  usedAt    DateTime? @map("used_at") @db.Timestamptz()
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([phone, createdAt(sort: Desc)])
+  @@map("otp_codes")
+}
+
+model Pet {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId       String       @map("owner_id") @db.Uuid
+  name          String       @db.VarChar(40)
+  type          PetType
+  breed         String?      @db.VarChar(40)
+  ageMonths     Int          @map("age_months")
+  gender        PetGender
+  vaccinated    YesNoUnknown
+  neutered      YesNoUnknown
+  temperament   String[]     @default([])
+  reason        String       @db.VarChar(500)
+  city          String       @db.VarChar(40)
+  area          String?      @db.VarChar(60)
+  status        PetStatus    @default(available)
+  removedReason String?      @map("removed_reason") @db.VarChar(40)
+  adoptedAt     DateTime?    @map("adopted_at") @db.Timestamptz()
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz()
+
+  owner         User           @relation(fields: [ownerId], references: [id])
+  photos        PetPhoto[]
+  visitRequests VisitRequest[]
+  reports       Report[]
+
+  @@index([city, status, type, createdAt(sort: Desc)])
+  @@index([ownerId])
+  @@map("pets")
+}
+
+model PetPhoto {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  petId    String @map("pet_id") @db.Uuid
+  url      String
+  position Int
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@unique([petId, position])
+  @@map("pet_photos")
+}
+
+model VisitRequest {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  petId         String        @map("pet_id") @db.Uuid
+  requesterId   String        @map("requester_id") @db.Uuid
+  homeType      String        @map("home_type") @db.VarChar(20)
+  hasOtherPets  Boolean       @map("has_other_pets")
+  otherPetsNote String?       @map("other_pets_note") @db.VarChar(100)
+  experience    String        @db.VarChar(20)
+  message       String        @db.VarChar(500)
+  status        RequestStatus @default(pending)
+  decidedAt     DateTime?     @map("decided_at") @db.Timestamptz()
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+
+  pet       Pet  @relation(fields: [petId], references: [id])
+  requester User @relation(fields: [requesterId], references: [id])
+
+  @@map("visit_requests")
+}
+
+model Report {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  petId      String    @map("pet_id") @db.Uuid
+  reporterId String    @map("reporter_id") @db.Uuid
+  reason     String    @db.VarChar(30)
+  details    String?   @db.VarChar(300)
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz()
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  pet      Pet  @relation(fields: [petId], references: [id])
+  reporter User @relation(fields: [reporterId], references: [id])
+
+  @@unique([petId, reporterId])
+  @@map("reports")
+}
