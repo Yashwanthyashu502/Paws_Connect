@@ -44,11 +44,12 @@ export class UsersController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ ok: true }> {
     await this.usersService.softDeleteAccount(user.id);
+    const isProd = process.env.NODE_ENV === 'production';
     res.clearCookie(SESSION_COOKIE_NAME, {
       path: '/',
       httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      sameSite: isProd ? 'none' : 'lax',
+      secure: isProd,
     });
     return { ok: true };
   }

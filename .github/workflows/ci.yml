@@ -1,10 +1,9 @@
 name: CI
 
+# Manual-only trigger so private repositories consume 0 automatic CI minutes.
+# Run checks locally anytime with: pnpm lint && pnpm typecheck && pnpm test && pnpm build
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   check:

@@ -23,6 +23,7 @@ async function bootstrap(): Promise<void> {
   loadLocalEnv();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  app.set('trust proxy', 1);
   app.setGlobalPrefix('api/v1');
   app.use(cookieParser());
   app.useGlobalFilters(new GlobalExceptionFilter());
