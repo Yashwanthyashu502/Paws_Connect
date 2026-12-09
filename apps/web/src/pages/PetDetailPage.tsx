@@ -14,6 +14,7 @@ import {
   type TemperamentTag,
 } from '@pawsconnect/shared';
 import {
+  ArrowLeft,
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
@@ -61,8 +62,8 @@ export function PetDetailPage(): JSX.Element {
 
   if (isLoading) {
     return (
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="h-80 rounded-3xl bg-stone-200 animate-pulse" />
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        <div className="h-96 rounded-3xl bg-stone-200 animate-pulse" />
       </main>
     );
   }
@@ -70,13 +71,13 @@ export function PetDetailPage(): JSX.Element {
   if (isError || !pet) {
     return (
       <main className="max-w-xl mx-auto px-4 py-12 text-center">
-        <h1 className="font-serif text-2xl font-bold">Pet not found</h1>
+        <h1 className="font-display text-2xl font-bold">Pet not found</h1>
         <p className="mt-2 text-stone-600">
           This listing may have been adopted or removed.
         </p>
         <Link
           to="/browse"
-          className="mt-5 inline-flex rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white"
+          className="mt-5 inline-flex rounded-full bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white"
         >
           Back to Browse
         </Link>
@@ -205,220 +206,174 @@ export function PetDetailPage(): JSX.Element {
   }
 
   return (
-    <div>
-      {/* Atmospheric Hero Banner matching Figma Pet Selection Dog/Cat.png */}
-      <section className="relative bg-stone-900 text-white overflow-hidden">
-        <div className="relative min-h-[420px] sm:min-h-[480px] flex flex-col justify-between">
-          {activePhoto ? (
-            <img
-              src={activePhoto.url}
-              alt={`${pet.name} — ${pet.type}`}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-stone-800 text-stone-600">
-              <PawPrint className="h-20 w-20" />
-            </div>
-          )}
+    <main className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <Link
+          to="/browse"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-700 hover:text-stone-900"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Browse
+        </Link>
 
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/75"
-          />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            {shareFeedback ?? 'Share'}
+          </button>
+          <button
+            type="button"
+            onClick={openReport}
+            className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+          >
+            <Flag className="h-3.5 w-3.5" />
+            Report
+          </button>
+        </div>
+      </div>
 
-          {/* Top Bar */}
-          <div className="relative max-w-4xl w-full mx-auto px-4 pt-4 flex items-center justify-between gap-3">
-            <Link
-              to="/browse"
-              className="inline-flex items-center gap-1 rounded-full bg-black/45 backdrop-blur-sm px-3.5 py-1.5 text-xs sm:text-sm tracking-[0.15em] text-stone-100 hover:bg-black/65"
-            >
-              &lsaquo; Back
-            </Link>
+      {reportMessage && (
+        <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+          {reportMessage}
+        </div>
+      )}
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleShare}
-                className="inline-flex items-center gap-1.5 rounded-full bg-black/45 backdrop-blur-sm px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-black/65"
-              >
-                <Share2 className="h-3.5 w-3.5" />
-                {shareFeedback ?? 'Share'}
-              </button>
-              <button
-                type="button"
-                onClick={openReport}
-                className="inline-flex items-center gap-1.5 rounded-full bg-black/45 backdrop-blur-sm px-3.5 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-950/80"
-              >
-                <Flag className="h-3.5 w-3.5" />
-                Report
-              </button>
-            </div>
-          </div>
+      {requestSuccess && (
+        <div className="mb-5 rounded-2xl bg-green-50 border border-green-200 p-4 text-sm text-green-900 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Visit request sent! You&apos;ll see {pet.ownerFirstName}&apos;s
+            phone &amp; WhatsApp once approved.
+          </span>
+          <Link to="/my-requests" className="font-semibold underline">
+            View My Requests
+          </Link>
+        </div>
+      )}
 
-          {/* Gallery Arrows */}
-          {photos.length > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label="Previous photo"
-                onClick={() =>
-                  setPhotoIndex((i) => (i - 1 + photos.length) % photos.length)
-                }
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next photo"
-                onClick={() => setPhotoIndex((i) => (i + 1) % photos.length)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
+        {/* Left column: Photo Gallery */}
+        <div className="lg:col-span-6 space-y-3">
+          <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-stone-200 border border-stone-200 shadow-sm">
+            {activePhoto ? (
+              <img
+                src={activePhoto.url}
+                alt={`${pet.name} — ${pet.type}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-stone-400">
+                <PawPrint className="h-16 w-16" />
+              </div>
+            )}
 
-          {/* Centered Overlay matching John / Age / Location / Schedule a Visit! */}
-          <div className="relative max-w-xl mx-auto px-4 py-10 text-center flex flex-col items-center">
             <span
-              className={`mb-2 rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
+              className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold capitalize shadow ${
                 pet.status === 'available'
-                  ? 'bg-brand-green text-white'
-                  : 'bg-brand-gold text-brand-ink'
+                  ? 'bg-[#22C55E] text-white'
+                  : 'bg-[#FACC15] text-stone-900'
               }`}
             >
               {pet.status}
             </span>
 
-            <h1 className="font-serif text-4xl sm:text-6xl font-bold tracking-wider drop-shadow-lg">
-              {pet.name}
-            </h1>
-            <p className="mt-1 text-lg sm:text-xl font-bold tracking-wide drop-shadow">
-              {formatPetAge(pet.ageMonths)}
-            </p>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-base sm:text-lg font-semibold text-stone-100 drop-shadow">
-              <MapPin className="h-4 w-4 text-white" />
-              <span>{pet.area ? `${pet.area}, ${pet.city}` : pet.city}</span>
-            </p>
-
-            {!pet.isOwner && (
-              <div className="mt-6 w-full max-w-xs">
-                {pet.hasPendingRequest ? (
-                  <Link
-                    to="/my-requests"
-                    className="block w-full rounded-xl bg-white/90 text-brand-ink py-3 px-6 font-bold text-sm shadow-lg"
-                  >
-                    Visit Request Pending &rarr;
-                  </Link>
-                ) : pet.status === 'available' ? (
-                  <button
-                    type="button"
-                    onClick={openVisitRequest}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green hover:bg-green-500 text-white py-3 px-6 text-base sm:text-lg font-bold tracking-wider shadow-[0_0_24px_rgba(34,197,94,0.45)] transition-all"
-                  >
-                    <CalendarCheck className="h-5 w-5" />
-                    Schedule a Visit!
-                  </button>
-                ) : (
-                  <div className="rounded-xl bg-brand-gold text-brand-ink py-2.5 px-5 text-sm font-bold">
-                    Currently {pet.status}
-                  </div>
-                )}
-              </div>
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous photo"
+                  onClick={() =>
+                    setPhotoIndex((i) => (i - 1 + photos.length) % photos.length)
+                  }
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next photo"
+                  onClick={() =>
+                    setPhotoIndex((i) => (i + 1) % photos.length)
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
             )}
           </div>
+
+          {photos.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {photos.map((photo, idx) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setPhotoIndex(idx)}
+                  className={`h-16 w-20 shrink-0 rounded-xl overflow-hidden border-2 ${
+                    idx === photoIndex
+                      ? 'border-stone-900'
+                      : 'border-transparent opacity-65 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={photo.url}
+                    alt={`${pet.name} thumbnail ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Thumbnails */}
-        {photos.length > 1 && (
-          <div className="bg-black/80 px-4 py-3 flex justify-center gap-2 overflow-x-auto">
-            {photos.map((photo, idx) => (
-              <button
-                key={photo.id}
-                type="button"
-                onClick={() => setPhotoIndex(idx)}
-                className={`h-14 w-16 shrink-0 rounded-xl overflow-hidden border-2 ${
-                  idx === photoIndex
-                    ? 'border-brand-gold'
-                    : 'border-transparent opacity-65'
-                }`}
-              >
-                <img
-                  src={photo.url}
-                  alt={`${pet.name} thumbnail ${idx + 1}`}
-                  className="h-full w-full object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* PRD Details Card below hero */}
-      <main className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-5">
-        {reportMessage && (
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
-            {reportMessage}
-          </div>
-        )}
-
-        {requestSuccess && (
-          <div className="rounded-2xl bg-green-50 border border-green-200 p-4 text-sm text-green-900 flex flex-wrap items-center justify-between gap-2">
-            <span>
-              Visit request sent! You&apos;ll see {pet.ownerFirstName}&apos;s
-              phone &amp; WhatsApp once approved.
-            </span>
-            <Link to="/my-requests" className="font-semibold underline">
-              View My Requests
-            </Link>
-          </div>
-        )}
-
-        <div className="rounded-3xl bg-white border border-stone-200 p-5 sm:p-7 shadow-sm space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Right column: Details & Actions */}
+        <div className="lg:col-span-6 rounded-3xl bg-white border border-stone-200 p-6 sm:p-7 shadow-sm space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                {pet.type}
-                {pet.breed ? ` · ${pet.breed}` : ''} · {listedLabel}
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-stone-900">
+                {pet.name}
+              </h1>
+              <p className="mt-1 text-stone-700 font-semibold">
+                {formatPetAge(pet.ageMonths)} ·{' '}
+                <span className="capitalize">{pet.type}</span>
+                {pet.breed ? ` (${pet.breed})` : ''}
               </p>
-              <p className="text-sm text-stone-700 mt-1">
-                Listed by <strong>{pet.ownerFirstName}</strong>
+              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-stone-600">
+                <MapPin className="h-4 w-4 text-[#F97316] shrink-0" />
+                <span>{pet.area ? `${pet.area}, ${pet.city}` : pet.city}</span>
+                <span className="text-stone-400">·</span>
+                <span>{listedLabel}</span>
               </p>
             </div>
 
-            {pet.isOwner && (
-              <div className="flex gap-2">
-                <Link
-                  to={`/pets/${pet.id}/edit`}
-                  className="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold hover:bg-stone-50"
-                >
-                  Edit Listing
-                </Link>
-                <Link
-                  to="/my-listings"
-                  className="rounded-full bg-brand-ink text-white px-4 py-2 text-xs font-semibold"
-                >
-                  Manage Requests
-                </Link>
-              </div>
-            )}
+            <div className="rounded-2xl bg-stone-50 border border-stone-200 px-4 py-2 text-sm">
+              <span className="text-stone-500 block text-xs">Listed by</span>
+              <span className="font-bold text-stone-900">
+                {pet.ownerFirstName}
+              </span>
+            </div>
           </div>
 
           <dl className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-stone-50 border border-stone-200 p-3">
               <dt className="text-xs text-stone-500">Gender</dt>
-              <dd className="mt-0.5 font-semibold capitalize">{pet.gender}</dd>
+              <dd className="mt-0.5 font-bold capitalize text-stone-900">
+                {pet.gender}
+              </dd>
             </div>
             <div className="rounded-2xl bg-stone-50 border border-stone-200 p-3">
               <dt className="text-xs text-stone-500">Vaccinated</dt>
-              <dd className="mt-0.5 font-semibold capitalize">
+              <dd className="mt-0.5 font-bold capitalize text-stone-900">
                 {pet.vaccinated}
               </dd>
             </div>
             <div className="rounded-2xl bg-stone-50 border border-stone-200 p-3">
               <dt className="text-xs text-stone-500">Neutered</dt>
-              <dd className="mt-0.5 font-semibold capitalize">
+              <dd className="mt-0.5 font-bold capitalize text-stone-900">
                 {pet.neutered}
               </dd>
             </div>
@@ -426,7 +381,7 @@ export function PetDetailPage(): JSX.Element {
 
           {pet.temperament.length > 0 && (
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">
                 Temperament
               </h2>
               <div className="flex flex-wrap gap-2">
@@ -443,7 +398,7 @@ export function PetDetailPage(): JSX.Element {
           )}
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-1.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
               Reason for rehoming
             </h2>
             <p className="text-stone-800 leading-relaxed whitespace-pre-line">
@@ -453,21 +408,60 @@ export function PetDetailPage(): JSX.Element {
 
           <div className="rounded-2xl bg-stone-50 border border-stone-200 p-4 flex items-center justify-between gap-3 text-xs sm:text-sm">
             <div className="flex items-center gap-2 text-stone-700">
-              <ShieldCheck className="h-5 w-5 text-brand-green shrink-0" />
+              <ShieldCheck className="h-5 w-5 text-[#22C55E] shrink-0" />
               <span>
-                Adoption is always free. Phone &amp; WhatsApp unlock only after
-                the owner approves your visit.
+                Free adoption only. Phone &amp; WhatsApp unlock after the owner
+                approves your visit.
               </span>
             </div>
             <Link
               to="/safety"
-              className="font-semibold text-brand-blue hover:underline shrink-0"
+              className="font-bold text-[#2589FF] hover:underline shrink-0"
             >
               Safety guide
             </Link>
           </div>
+
+          {!pet.isOwner ? (
+            pet.hasPendingRequest ? (
+              <Link
+                to="/my-requests"
+                className="w-full inline-flex items-center justify-center rounded-full bg-stone-200 text-stone-800 py-3.5 font-bold text-sm"
+              >
+                Visit Request Pending — View Status
+              </Link>
+            ) : pet.status === 'available' ? (
+              <button
+                type="button"
+                onClick={openVisitRequest}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#22C55E] hover:bg-green-600 text-white py-3.5 text-base font-bold shadow-sm transition-colors"
+              >
+                <CalendarCheck className="h-5 w-5" />
+                Schedule a Visit!
+              </button>
+            ) : (
+              <div className="rounded-full bg-amber-100 text-amber-900 py-3 text-center text-sm font-bold">
+                This pet is currently {pet.status}
+              </div>
+            )
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to={`/pets/${pet.id}/edit`}
+                className="flex-1 text-center rounded-full border border-stone-300 py-3 text-sm font-semibold hover:bg-stone-50"
+              >
+                Edit Listing
+              </Link>
+              <Link
+                to="/my-listings"
+                className="flex-1 text-center rounded-full bg-stone-900 text-white py-3 text-sm font-semibold hover:bg-stone-800"
+              >
+                Manage Requests
+              </Link>
+            </div>
+          )}
         </div>
-      </main>
+      </div>
 
       {/* Visit Request Modal */}
       {showRequestModal && (
@@ -484,14 +478,14 @@ export function PetDetailPage(): JSX.Element {
             <div className="flex items-center justify-between">
               <h2
                 id="visit-modal-title"
-                className="font-serif text-xl font-bold"
+                className="font-display text-xl font-bold"
               >
                 Request a visit with {pet.name}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowRequestModal(false)}
-                className="text-sm text-stone-500 hover:text-brand-ink"
+                className="text-sm text-stone-500 hover:text-stone-900"
               >
                 Close
               </button>
@@ -524,9 +518,9 @@ export function PetDetailPage(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => setHasOtherPets(false)}
-                  className={`flex-1 rounded-xl border py-2 text-sm font-medium ${
+                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${
                     !hasOtherPets
-                      ? 'border-brand-ink bg-brand-ink text-white'
+                      ? 'border-stone-900 bg-stone-900 text-white'
                       : 'border-stone-300'
                   }`}
                 >
@@ -535,9 +529,9 @@ export function PetDetailPage(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => setHasOtherPets(true)}
-                  className={`flex-1 rounded-xl border py-2 text-sm font-medium ${
+                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${
                     hasOtherPets
-                      ? 'border-brand-ink bg-brand-ink text-white'
+                      ? 'border-stone-900 bg-stone-900 text-white'
                       : 'border-stone-300'
                   }`}
                 >
@@ -615,7 +609,7 @@ export function PetDetailPage(): JSX.Element {
             <button
               type="submit"
               disabled={submittingRequest}
-              className="w-full rounded-full bg-brand-green hover:bg-green-600 disabled:opacity-60 py-3 text-white font-semibold"
+              className="w-full rounded-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-60 py-3 text-white font-bold"
             >
               {submittingRequest ? 'Sending...' : 'Send Visit Request'}
             </button>
@@ -638,14 +632,14 @@ export function PetDetailPage(): JSX.Element {
             <div className="flex items-center justify-between">
               <h2
                 id="report-modal-title"
-                className="font-serif text-xl font-bold"
+                className="font-display text-xl font-bold"
               >
                 Report listing
               </h2>
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
-                className="text-sm text-stone-500 hover:text-brand-ink"
+                className="text-sm text-stone-500 hover:text-stone-900"
               >
                 Close
               </button>
@@ -698,13 +692,13 @@ export function PetDetailPage(): JSX.Element {
             <button
               type="submit"
               disabled={submittingReport}
-              className="w-full rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-60 py-3 text-white font-semibold"
+              className="w-full rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-60 py-3 text-white font-bold"
             >
               {submittingReport ? 'Submitting...' : 'Submit Report'}
             </button>
           </form>
         </div>
       )}
-    </div>
+    </main>
   );
 }

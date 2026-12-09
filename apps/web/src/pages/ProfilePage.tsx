@@ -84,72 +84,45 @@ export function ProfilePage(): JSX.Element {
   }
 
   return (
-    <div>
-      {/* Hero Banner matching Figma Profile.png */}
-      <section className="relative bg-brand-ink text-white overflow-hidden">
-        <img
-          src="/assets/about-dog.webp"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-35"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/55 to-black/80"
-        />
-
-        <div className="relative max-w-3xl mx-auto px-4 pt-5 pb-10 text-center">
-          <div className="flex items-center justify-between mb-4">
-            <Link
-              to="/"
-              className="text-xs sm:text-sm tracking-[0.2em] text-stone-200 hover:text-white"
-            >
-              &lsaquo; Home
-            </Link>
-            <button
-              type="button"
-              onClick={() => setEditing((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs tracking-[0.2em] uppercase font-semibold text-white hover:text-brand-gold"
-            >
-              EDIT
-              <Pencil className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div className="inline-flex p-2 rounded-full bg-white/25 backdrop-blur-sm shadow-lg">
+    <main className="max-w-3xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+      {/* Profile Summary Card */}
+      <section className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
             <img
               src="/assets/profile-mascot.webp"
               alt="Profile mascot"
-              className="h-24 w-24 sm:h-28 sm:w-28 rounded-full object-cover"
+              className="h-20 w-20 rounded-full object-cover border-2 border-stone-200 bg-stone-100 shrink-0"
             />
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-stone-900">
+                {user?.name ?? 'PawsConnect Member'}
+              </h1>
+              <p className="text-sm text-stone-600 mt-0.5">
+                {user?.city ?? 'Mangaluru'} · {user?.phone}
+              </p>
+            </div>
           </div>
 
-          <h1 className="mt-4 font-serif text-3xl sm:text-4xl font-bold uppercase tracking-[0.18em]">
-            {user?.name ?? 'PawsConnect Member'}
-          </h1>
-
-          <div className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-stone-200">
-            <span>
-              Name: <strong className="text-white">{user?.name ?? '—'}</strong>
-            </span>
-            <span>
-              Location:{' '}
-              <strong className="text-white">{user?.city ?? 'Mangaluru'}</strong>
-            </span>
-            <span>
-              Mobile: <strong className="text-white">{user?.phone}</strong>
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2 text-xs font-bold text-stone-800"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {editing ? 'Close Edit' : 'Edit Profile'}
+          </button>
         </div>
-      </section>
 
-      <main className="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+        {message && (
+          <p className="mt-4 text-sm font-semibold text-green-700">{message}</p>
+        )}
+
         {editing && (
           <form
             onSubmit={handleSave}
-            className="rounded-3xl bg-white border border-stone-200 p-6 shadow-sm space-y-4"
+            className="mt-6 pt-6 border-t border-stone-200 space-y-4"
           >
-            <h2 className="font-serif text-xl font-bold">Edit Profile</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label
@@ -196,131 +169,116 @@ export function ProfilePage(): JSX.Element {
               </p>
             )}
 
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-full bg-brand-ink hover:bg-stone-800 px-6 py-2 text-sm font-semibold text-white"
-              >
-                {saving ? 'Saving...' : 'Save Changes'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditing(false)}
-                className="rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold"
-              >
-                Cancel
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-full bg-stone-900 hover:bg-stone-800 px-6 py-2 text-sm font-semibold text-white"
+            >
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
           </form>
         )}
+      </section>
 
-        {message && (
-          <p className="text-sm font-medium text-green-700 text-center">
-            {message}
-          </p>
-        )}
+      {/* Quick navigation links */}
+      <div className="grid sm:grid-cols-3 gap-3">
+        <Link
+          to="/my-listings"
+          className="flex items-center gap-3 rounded-2xl bg-white border border-stone-200 p-4 hover:shadow-sm transition-shadow"
+        >
+          <ListChecks className="h-5 w-5 text-[#F97316] shrink-0" />
+          <span className="font-semibold text-sm">My Listings</span>
+        </Link>
+        <Link
+          to="/my-requests"
+          className="flex items-center gap-3 rounded-2xl bg-white border border-stone-200 p-4 hover:shadow-sm transition-shadow"
+        >
+          <HeartHandshake className="h-5 w-5 text-[#2589FF] shrink-0" />
+          <span className="font-semibold text-sm">My Requests</span>
+        </Link>
+        <Link
+          to="/safety"
+          className="flex items-center gap-3 rounded-2xl bg-white border border-stone-200 p-4 hover:shadow-sm transition-shadow"
+        >
+          <ShieldCheck className="h-5 w-5 text-[#22C55E] shrink-0" />
+          <span className="font-semibold text-sm">Safety Guide</span>
+        </Link>
+      </div>
 
-        {/* Quick navigation links */}
-        <div className="grid sm:grid-cols-3 gap-3">
-          <Link
-            to="/my-listings"
-            className="flex items-center gap-3 rounded-2xl bg-white border border-stone-200 p-4 hover:shadow-sm"
-          >
-            <ListChecks className="h-5 w-5 text-brand-orange shrink-0" />
-            <span className="font-semibold text-sm">My Listings</span>
-          </Link>
-          <Link
-            to="/my-requests"
-            className="flex items-center gap-3 rounded-2xl bg-white border border-stone-200 p-4 hover:shadow-sm"
-          >
-            <HeartHandshake className="h-5 w-5 text-brand-blue shrink-0" />
-            <span className="font-semibold text-sm">My Requests</span>
-          </Link>
-          <Link
-            to="/safety"
-            className="flex items-center gap-3 rounded-2xl bg-white border border-stone-200 p-4 hover:shadow-sm"
-          >
-            <ShieldCheck className="h-5 w-5 text-brand-green shrink-0" />
-            <span className="font-semibold text-sm">Safety Guide</span>
-          </Link>
-        </div>
-
-        {/* Found a home showcase (PRD 5.7) */}
-        {adoptedPets.length > 0 && (
-          <section className="rounded-3xl bg-white border border-stone-200 p-6 shadow-sm">
-            <div className="flex items-center gap-2 mb-3">
-              <Award className="h-5 w-5 text-brand-gold" />
-              <h2 className="font-serif text-xl font-bold">Found a home</h2>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {adoptedPets.map((pet) => (
-                <div
-                  key={pet.id}
-                  className="rounded-2xl bg-stone-50 border border-stone-200 overflow-hidden"
-                >
-                  {pet.firstPhotoUrl && (
-                    <img
-                      src={pet.firstPhotoUrl}
-                      alt={`${pet.name} — ${pet.type}`}
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                  )}
-                  <div className="p-2.5">
-                    <p className="font-semibold text-sm">{pet.name}</p>
-                    <p className="text-xs text-green-700 font-medium">
-                      Adopted
-                    </p>
-                  </div>
+      {/* Found a home showcase (PRD 5.7) */}
+      {adoptedPets.length > 0 && (
+        <section className="rounded-3xl bg-white border border-stone-200 p-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <Award className="h-5 w-5 text-[#FACC15]" />
+            <h2 className="font-display text-xl font-bold">Found a home</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {adoptedPets.map((pet) => (
+              <div
+                key={pet.id}
+                className="rounded-2xl bg-stone-50 border border-stone-200 overflow-hidden"
+              >
+                {pet.firstPhotoUrl && (
+                  <img
+                    src={pet.firstPhotoUrl}
+                    alt={`${pet.name} — ${pet.type}`}
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                )}
+                <div className="p-2.5">
+                  <p className="font-semibold text-sm">{pet.name}</p>
+                  <p className="text-xs text-green-700 font-semibold">
+                    Adopted
+                  </p>
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
-        {/* Account actions */}
-        <div className="rounded-3xl bg-white border border-stone-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      {/* Account actions */}
+      <div className="rounded-3xl bg-white border border-stone-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold hover:bg-stone-50"
+        >
+          <LogOut className="h-4 w-4" />
+          Log out
+        </button>
+
+        {!confirmDelete ? (
           <button
             type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold hover:bg-stone-50"
+            onClick={() => setConfirmDelete(true)}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-red-700 hover:underline"
           >
-            <LogOut className="h-4 w-4" />
-            Log out
+            <Trash2 className="h-4 w-4" />
+            Delete account
           </button>
-
-          {!confirmDelete ? (
+        ) : (
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-stone-600">
+              Removes active listings:
+            </span>
             <button
               type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-red-700 hover:underline"
+              onClick={handleDeleteAccount}
+              className="rounded-full bg-red-600 text-white px-4 py-1.5 text-xs font-semibold"
             >
-              <Trash2 className="h-4 w-4" />
-              Delete account
+              Confirm Delete
             </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-stone-600">
-                Removes active listings:
-              </span>
-              <button
-                type="button"
-                onClick={handleDeleteAccount}
-                className="rounded-full bg-red-600 text-white px-4 py-1.5 text-xs font-semibold"
-              >
-                Confirm Delete
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="text-xs text-stone-600 underline"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(false)}
+              className="text-xs text-stone-600 underline"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
