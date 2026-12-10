@@ -3,8 +3,13 @@ import { ArrowDown, ArrowUp, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PetCard } from '../components/PetCard';
 import { api } from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function HomePage(): JSX.Element {
+  useDocumentTitle(
+    "PawsConnect — Adopt. Don't Buy. | Free Pet Adoption in Mangaluru",
+  );
+
   const { data } = useQuery({
     queryKey: ['pets', 'featured'],
     queryFn: () => api.browsePets({ page: 1 }),
@@ -14,10 +19,10 @@ export function HomePage(): JSX.Element {
 
   return (
     <div>
-      {/* Hero section matching Figma home.png */}
+      {/* Hero section */}
       <section
         id="top"
-        className="relative min-h-[78vh] sm:min-h-[85vh] flex items-center justify-center text-white overflow-hidden bg-brand-ink"
+        className="relative min-h-[75vh] sm:min-h-[82vh] flex items-center justify-center text-white overflow-hidden bg-[#1C1917]"
       >
         <img
           src="/assets/hero-dog.webp"
@@ -30,39 +35,34 @@ export function HomePage(): JSX.Element {
         />
 
         <div className="relative max-w-4xl mx-auto px-4 py-16 flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 backdrop-blur-sm px-4 py-1 text-xs font-semibold tracking-wider uppercase text-brand-gold border border-white/20">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur-sm px-4 py-1 text-xs font-semibold tracking-wider uppercase text-[#FACC15] border border-white/20">
             Mangaluru · 100% Free Adoption &amp; Rehoming
           </span>
 
           <h1
-            className="mt-6 font-brush text-6xl sm:text-8xl leading-[0.95] tracking-wide select-none"
-            style={{
-              textShadow: '0 4px 18px rgba(0,0,0,0.75)',
-            }}
+            className="mt-6 font-display text-5xl sm:text-7xl font-bold leading-[1.02] tracking-tight"
+            style={{ textShadow: '0 4px 18px rgba(0,0,0,0.65)' }}
           >
-            <span className="text-brand-blue block drop-shadow-[0_2px_0_rgba(255,255,255,0.85)]">
-              Adopt.
-            </span>
-            <span className="text-brand-orange block mt-1 drop-shadow-[0_2px_0_rgba(255,255,255,0.85)]">
-              Don&apos;t Buy.
-            </span>
+            <span className="text-[#2589FF] block">Adopt.</span>
+            <span className="text-[#F97316] block mt-1">Don&apos;t Buy.</span>
           </h1>
 
-          <p className="mt-6 max-w-lg text-sm sm:text-base text-stone-200 font-medium drop-shadow">
-            Rehome a pet safely to a loving family in Mangaluru. Verified phone
-            accounts, zero fees, and contact shared only after approval.
+          <p className="mt-6 max-w-lg text-sm sm:text-base text-stone-200 font-medium">
+            Rehome a pet safely to a loving family in Mangaluru. Verified email
+            accounts, always free, and contact details shared only after a visit
+            request is approved.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
             <Link
               to="/browse"
-              className="w-full sm:w-auto rounded-full bg-brand-gold hover:bg-yellow-300 px-8 py-3.5 text-sm sm:text-base font-bold tracking-wide text-brand-ink shadow-lg transition-colors"
+              className="w-full sm:w-auto rounded-full bg-[#FACC15] hover:bg-yellow-300 px-8 py-3.5 text-sm sm:text-base font-bold text-[#1C1917] shadow-lg transition-colors"
             >
               Browse Pets
             </Link>
             <Link
               to="/list"
-              className="w-full sm:w-auto rounded-full bg-brand-green hover:bg-green-400 px-8 py-3.5 text-sm sm:text-base font-bold tracking-wide text-white shadow-lg transition-colors"
+              className="w-full sm:w-auto rounded-full bg-[#22C55E] hover:bg-green-500 px-8 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg transition-colors"
             >
               List a Pet
             </Link>
@@ -78,55 +78,57 @@ export function HomePage(): JSX.Element {
         </div>
       </section>
 
-      {/* How it works section matching Figma working.png */}
-      <section id="how-it-works" className="bg-brand-taupe">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-12 items-stretch">
-          <div className="md:col-span-7 px-6 sm:px-12 py-12 sm:py-16 relative">
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="font-brush text-4xl sm:text-5xl text-brand-ink">
-                How it works
-              </h2>
-              <a
-                href="#top"
-                aria-label="Back to top"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 text-white hover:bg-white/15"
-              >
-                <ArrowUp className="h-4 w-4" />
-              </a>
-            </div>
+      {/* How it works — tightened left spacing, edge-to-edge right photo, clean dots */}
+      <section id="how-it-works" className="bg-[#8E7D7A]">
+        <div className="grid md:grid-cols-2 items-stretch">
+          <div className="flex justify-end px-6 sm:px-10 py-12 sm:py-16">
+            <div className="w-full max-w-lg">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1C1917]">
+                  How it works
+                </h2>
+                <a
+                  href="#top"
+                  aria-label="Back to top"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 text-white hover:bg-white/15"
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </a>
+              </div>
 
-            <ol className="mt-10 relative border-l-[3px] border-brand-ink ml-3 space-y-9 pl-8">
-              <li className="relative">
-                <span className="absolute -left-[43px] top-1 h-5 w-5 rounded-full bg-brand-ink" />
-                <h3 className="font-brush text-2xl sm:text-3xl text-brand-ink">
-                  Find Your Pet
-                </h3>
-                <p className="mt-1 text-stone-100 font-medium text-sm sm:text-base">
-                  • Select pet from our Mangaluru adoption list
-                </p>
-              </li>
-              <li className="relative">
-                <span className="absolute -left-[43px] top-1 h-5 w-5 rounded-full bg-brand-ink" />
-                <h3 className="font-brush text-2xl sm:text-3xl text-brand-ink">
-                  Know Your Pet
-                </h3>
-                <p className="mt-1 text-stone-100 font-medium text-sm sm:text-base">
-                  • Schedule a visit — phone &amp; WhatsApp unlock after approval
-                </p>
-              </li>
-              <li className="relative">
-                <span className="absolute -left-[43px] top-1 h-5 w-5 rounded-full bg-brand-ink" />
-                <h3 className="font-brush text-2xl sm:text-3xl text-brand-ink">
-                  Take Your Pet Home
-                </h3>
-                <p className="mt-1 text-stone-100 font-medium text-sm sm:text-base">
-                  • Meet safely in person and adopt for free
-                </p>
-              </li>
-            </ol>
+              <ol className="mt-8 relative border-l-[3px] border-[#1C1917] ml-3 space-y-8 pl-8">
+                <li className="relative">
+                  <span className="absolute -left-[43px] top-1 h-5 w-5 rounded-full bg-[#1C1917]" />
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1C1917]">
+                    Find Your Pet
+                  </h3>
+                  <p className="mt-1 text-stone-100 text-sm sm:text-base">
+                    Select a pet from our Mangaluru adoption list
+                  </p>
+                </li>
+                <li className="relative">
+                  <span className="absolute -left-[43px] top-1 h-5 w-5 rounded-full bg-[#1C1917]" />
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1C1917]">
+                    Know Your Pet
+                  </h3>
+                  <p className="mt-1 text-stone-100 text-sm sm:text-base">
+                    Request a visit — phone &amp; WhatsApp unlock after approval
+                  </p>
+                </li>
+                <li className="relative">
+                  <span className="absolute -left-[43px] top-1 h-5 w-5 rounded-full bg-[#1C1917]" />
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1C1917]">
+                    Take Your Pet Home
+                  </h3>
+                  <p className="mt-1 text-stone-100 text-sm sm:text-base">
+                    Meet safely in person and adopt for free
+                  </p>
+                </li>
+              </ol>
+            </div>
           </div>
 
-          <div className="md:col-span-5 min-h-[280px] sm:min-h-[380px] relative overflow-hidden">
+          <div className="min-h-[280px] sm:min-h-[380px] relative overflow-hidden">
             <img
               src="/assets/how-it-works-cat.webp"
               alt="Person high-fiving a cat's paw"
@@ -137,10 +139,10 @@ export function HomePage(): JSX.Element {
       </section>
 
       {/* Featured / recent pets */}
-      <section className="max-w-5xl mx-auto px-4 py-12 sm:py-16">
+      <section className="max-w-6xl mx-auto px-4 py-12 sm:py-16">
         <div className="flex items-center justify-between gap-4 mb-6">
           <div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-brand-ink">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1C1917]">
               Pets waiting for a home
             </h2>
             <p className="text-sm text-stone-600 mt-1">
@@ -149,7 +151,7 @@ export function HomePage(): JSX.Element {
           </div>
           <Link
             to="/browse"
-            className="text-sm font-bold text-brand-blue hover:underline shrink-0"
+            className="text-sm font-bold text-[#2589FF] hover:underline shrink-0"
           >
             View all &rarr;
           </Link>
@@ -168,7 +170,7 @@ export function HomePage(): JSX.Element {
             </p>
             <Link
               to="/list"
-              className="mt-4 inline-flex rounded-full bg-brand-green px-6 py-2.5 text-sm font-semibold text-white"
+              className="mt-4 inline-flex rounded-full bg-[#22C55E] px-6 py-2.5 text-sm font-semibold text-white"
             >
               Post the first listing
             </Link>
@@ -176,8 +178,8 @@ export function HomePage(): JSX.Element {
         )}
       </section>
 
-      {/* Our Story section matching Figma About.png */}
-      <section className="relative bg-brand-ink text-white overflow-hidden">
+      {/* Our Story section */}
+      <section className="relative bg-[#1C1917] text-white overflow-hidden">
         <img
           src="/assets/about-dog.webp"
           alt="Moody portrait of a rescue dog looking up"
@@ -188,9 +190,9 @@ export function HomePage(): JSX.Element {
           className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/55 to-black/75"
         />
         <div className="relative max-w-3xl mx-auto px-6 py-16 sm:py-20 text-center space-y-6">
-          <h2 className="font-sans text-3xl sm:text-5xl font-semibold tracking-tight">
-            <span className="text-brand-coral">Our </span>
-            <span className="text-brand-periwinkle">Story</span>
+          <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
+            <span className="text-[#2589FF]">Our </span>
+            <span className="text-[#F97316]">Story</span>
           </h2>
           <p className="text-stone-200 text-base sm:text-lg leading-relaxed">
             PawsConnect was built to move pets safely from people who can no
@@ -198,21 +200,21 @@ export function HomePage(): JSX.Element {
             posts, resellers, or scams.
           </p>
           <p className="text-stone-300 text-sm sm:text-base leading-relaxed">
-            Every account is phone-verified, prices and fees are blocked
+            Every account is email-verified, prices and fees are blocked
             automatically, and phone numbers are shared only after a visit
             request is approved.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
               to="/safety"
-              className="inline-flex items-center gap-2 rounded-full bg-white text-brand-ink px-6 py-2.5 text-sm font-bold hover:bg-stone-100"
+              className="inline-flex items-center gap-2 rounded-full bg-white text-[#1C1917] px-6 py-2.5 text-sm font-bold hover:bg-stone-100"
             >
-              <ShieldCheck className="h-4 w-4 text-brand-green" />
+              <ShieldCheck className="h-4 w-4 text-[#22C55E]" />
               Read Safety Guide
             </Link>
             <Link
               to="/browse"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-gold text-brand-ink px-6 py-2.5 text-sm font-bold hover:bg-yellow-300"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FACC15] text-[#1C1917] px-6 py-2.5 text-sm font-bold hover:bg-yellow-300"
             >
               <HeartHandshake className="h-4 w-4" />
               Browse Mangaluru Pets

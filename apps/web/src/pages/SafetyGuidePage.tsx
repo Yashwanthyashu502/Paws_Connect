@@ -1,12 +1,15 @@
 import { AlertTriangle, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function SafetyGuidePage(): JSX.Element {
+  useDocumentTitle('Safety Guide | PawsConnect');
+
   return (
     <main className="max-w-3xl mx-auto px-4 py-8">
       <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-green/10 text-brand-green">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#22C55E]/10 text-[#22C55E]">
             <ShieldCheck className="h-6 w-6" />
           </span>
           <div>
@@ -21,7 +24,7 @@ export function SafetyGuidePage(): JSX.Element {
 
         <ul className="space-y-4">
           <li className="flex gap-3 rounded-2xl bg-stone-50 p-4 border border-stone-200">
-            <CheckCircle2 className="h-5 w-5 text-brand-green shrink-0 mt-0.5" />
+            <CheckCircle2 className="h-5 w-5 text-[#22C55E] shrink-0 mt-0.5" />
             <div>
               <h2 className="font-semibold">
                 Never pay any &ldquo;fee&rdquo; upfront
@@ -35,7 +38,7 @@ export function SafetyGuidePage(): JSX.Element {
           </li>
 
           <li className="flex gap-3 rounded-2xl bg-stone-50 p-4 border border-stone-200">
-            <CheckCircle2 className="h-5 w-5 text-brand-blue shrink-0 mt-0.5" />
+            <CheckCircle2 className="h-5 w-5 text-[#2589FF] shrink-0 mt-0.5" />
             <div>
               <h2 className="font-semibold">
                 Meet in daytime &amp; visit the pet&apos;s current home
@@ -48,7 +51,7 @@ export function SafetyGuidePage(): JSX.Element {
           </li>
 
           <li className="flex gap-3 rounded-2xl bg-stone-50 p-4 border border-stone-200">
-            <CheckCircle2 className="h-5 w-5 text-brand-orange shrink-0 mt-0.5" />
+            <CheckCircle2 className="h-5 w-5 text-[#F97316] shrink-0 mt-0.5" />
             <div>
               <h2 className="font-semibold">Ask for vaccination records</h2>
               <p className="text-sm text-stone-600 mt-0.5">
@@ -74,10 +77,13 @@ export function SafetyGuidePage(): JSX.Element {
           <li className="flex gap-3 rounded-2xl bg-stone-50 p-4 border border-stone-200">
             <Lock className="h-5 w-5 text-stone-700 shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-semibold">Protect your privacy</h2>
+              <h2 className="font-semibold">
+                Verified email accounts &amp; private numbers
+              </h2>
               <p className="text-sm text-stone-600 mt-0.5">
-                Your phone number is only shared after you approve a visit
-                request. Avoid uploading photos that show house numbers, IDs, or
+                Every member signs in with a verified email account. Phone
+                numbers are shared only after a visit request is approved. Avoid
+                uploading photos that show house numbers, IDs, or
                 children&apos;s faces.
               </p>
             </div>
@@ -87,7 +93,7 @@ export function SafetyGuidePage(): JSX.Element {
         <div className="pt-2 flex flex-wrap gap-3">
           <Link
             to="/browse"
-            className="rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white"
+            className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm font-semibold text-white"
           >
             Browse Pets
           </Link>

@@ -15,10 +15,13 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { api, ApiClientError } from '../lib/api';
+import { api, ApiClientError, resolvePhotoUrl } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function ProfilePage(): JSX.Element {
+  useDocumentTitle('Your Profile | PawsConnect');
+
   const navigate = useNavigate();
   const { user, setUserCache, logout } = useAuth();
 
@@ -27,6 +30,7 @@ export function ProfilePage(): JSX.Element {
   const [city, setCity] = useState<SupportedCity>(
     (user?.city as SupportedCity) ?? 'Mangaluru',
   );
+  const [phone, setPhone] = useState(user?.phone?.replace(/^\+91/, '') ?? '');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +48,7 @@ export function ProfilePage(): JSX.Element {
     e.preventDefault();
     setError(null);
     setMessage(null);
-    const parsed = UpdateProfileSchema.safeParse({ name, city });
+    const parsed = UpdateProfileSchema.safeParse({ name, city, phone });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Invalid profile details.');
       return;
@@ -99,8 +103,14 @@ export function ProfilePage(): JSX.Element {
                 {user?.name ?? 'PawsConnect Member'}
               </h1>
               <p className="text-sm text-stone-600 mt-0.5">
-                {user?.city ?? 'Mangaluru'} · {user?.phone}
+                {user?.city ?? 'Mangaluru'}
+                {user?.email ? ` · ${user.email}` : ''}
               </p>
+              {user?.phone && (
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Mobile: {user.phone} (shared only after approval)
+                </p>
+              )}
             </div>
           </div>
 
@@ -121,9 +131,10 @@ export function ProfilePage(): JSX.Element {
         {editing && (
           <form
             onSubmit={handleSave}
+            noValidate
             className="mt-6 pt-6 border-t border-stone-200 space-y-4"
           >
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-3 gap-4">
               <div>
                 <label
                   htmlFor="profile-name"
@@ -160,6 +171,25 @@ export function ProfilePage(): JSX.Element {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="profile-phone"
+                  className="block text-sm font-medium mb-1"
+                >
+                  Mobile (+91)
+                </label>
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="9876543210"
+                  className="w-full rounded-xl border border-stone-300 px-3 py-2"
+                  required
+                />
               </div>
             </div>
 
@@ -213,26 +243,29 @@ export function ProfilePage(): JSX.Element {
             <h2 className="font-display text-xl font-bold">Found a home</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {adoptedPets.map((pet) => (
-              <div
-                key={pet.id}
-                className="rounded-2xl bg-stone-50 border border-stone-200 overflow-hidden"
-              >
-                {pet.firstPhotoUrl && (
-                  <img
-                    src={pet.firstPhotoUrl}
-                    alt={`${pet.name} — ${pet.type}`}
-                    className="aspect-[4/3] w-full object-cover"
-                  />
-                )}
-                <div className="p-2.5">
-                  <p className="font-semibold text-sm">{pet.name}</p>
-                  <p className="text-xs text-green-700 font-semibold">
-                    Adopted
-                  </p>
+            {adoptedPets.map((pet) => {
+              const photoUrl = resolvePhotoUrl(pet.firstPhotoUrl);
+              return (
+                <div
+                  key={pet.id}
+                  className="rounded-2xl bg-stone-50 border border-stone-200 overflow-hidden"
+                >
+                  {photoUrl && (
+                    <img
+                      src={photoUrl}
+                      alt={`${pet.name} — ${pet.type}`}
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  )}
+                  <div className="p-2.5">
+                    <p className="font-semibold text-sm">{pet.name}</p>
+                    <p className="text-xs text-green-700 font-semibold">
+                      Adopted
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

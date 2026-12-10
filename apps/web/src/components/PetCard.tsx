@@ -1,10 +1,20 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatPetAge } from '@pawsconnect/shared';
 import { MapPin, PawPrint } from 'lucide-react';
-import type { PetSummary } from '../lib/api';
+import {
+  formatPetTypeLabel,
+  resolvePhotoUrl,
+  type PetSummary,
+} from '../lib/api';
 
 export function PetCard({ pet }: { pet: PetSummary }): JSX.Element {
+  const [imgError, setImgError] = useState(false);
   const locationText = pet.area ? `${pet.area}, ${pet.city}` : pet.city;
+  const photoUrl = resolvePhotoUrl(pet.firstPhotoUrl);
+  const typeLabel = formatPetTypeLabel(pet.type);
+  const statusLabel =
+    pet.status.charAt(0).toUpperCase() + pet.status.slice(1).toLowerCase();
 
   return (
     <Link
@@ -12,31 +22,35 @@ export function PetCard({ pet }: { pet: PetSummary }): JSX.Element {
       className="group flex flex-col rounded-2xl overflow-hidden bg-white border border-stone-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
     >
       <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
-        {pet.firstPhotoUrl ? (
+        {photoUrl && !imgError ? (
           <img
-            src={pet.firstPhotoUrl}
-            alt={`${pet.name} — ${pet.type}`}
+            src={photoUrl}
+            alt={`${pet.name} — ${typeLabel}`}
             loading="lazy"
+            onError={() => setImgError(true)}
             className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-stone-400">
-            <PawPrint className="h-11 w-11" />
+          <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 text-stone-400 bg-stone-100">
+            <PawPrint className="h-10 w-10" />
+            <span className="text-xs font-medium text-stone-500">
+              Photo unavailable
+            </span>
           </div>
         )}
 
         <span
-          className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize shadow-sm ${
+          className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-sm ${
             pet.status === 'reserved'
               ? 'bg-[#FACC15] text-stone-900'
               : 'bg-[#22C55E] text-white'
           }`}
         >
-          {pet.status}
+          {statusLabel}
         </span>
 
-        <span className="absolute top-3 right-3 rounded-full bg-stone-900/80 text-white px-2.5 py-0.5 text-xs font-semibold capitalize">
-          {pet.type}
+        <span className="absolute top-3 right-3 rounded-full bg-stone-900/80 text-white px-2.5 py-0.5 text-xs font-semibold">
+          {typeLabel}
         </span>
       </div>
 

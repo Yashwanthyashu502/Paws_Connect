@@ -7,9 +7,11 @@ import {
   type ReportReason,
 } from '@pawsconnect/shared';
 import { AlertTriangle, Ban, CheckCircle, Trash2 } from 'lucide-react';
-import { api, ApiClientError } from '../lib/api';
+import { api, ApiClientError, formatPetTypeLabel } from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function AdminReportsPage(): JSX.Element {
+  useDocumentTitle('Admin Moderation | PawsConnect');
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +127,7 @@ export function AdminReportsPage(): JSX.Element {
                   >
                     {report.petName}
                   </Link>{' '}
-                  ({report.petType}, {report.petCity}) · Owner:{' '}
+                  ({formatPetTypeLabel(report.petType)}, {report.petCity}) · Owner:{' '}
                   <strong>{report.ownerFirstName}</strong> · Reported by{' '}
                   {report.reporterFirstName}
                 </p>

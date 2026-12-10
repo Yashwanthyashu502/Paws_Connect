@@ -24,8 +24,14 @@ import {
   Share2,
   ShieldCheck,
 } from 'lucide-react';
-import { api, ApiClientError } from '../lib/api';
+import {
+  api,
+  ApiClientError,
+  formatPetTypeLabel,
+  resolvePhotoUrl,
+} from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function PetDetailPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
@@ -34,6 +40,7 @@ export function PetDetailPage(): JSX.Element {
   const { user } = useAuth();
 
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [imgErrorIndex, setImgErrorIndex] = useState<number | null>(null);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
   const [showRequestModal, setShowRequestModal] = useState(false);
@@ -59,6 +66,11 @@ export function PetDetailPage(): JSX.Element {
     queryFn: () => api.getPet(id!),
     enabled: Boolean(id),
   });
+
+  const pageTitle = pet
+    ? `${pet.name}, ${pet.breed || formatPetTypeLabel(pet.type)} for adoption | PawsConnect`
+    : 'Pet Details | PawsConnect';
+  useDocumentTitle(pageTitle);
 
   if (isLoading) {
     return (
@@ -87,6 +99,10 @@ export function PetDetailPage(): JSX.Element {
 
   const photos = pet.photos;
   const activePhoto = photos[photoIndex] ?? photos[0];
+  const activePhotoUrl = resolvePhotoUrl(activePhoto?.url);
+  const typeLabel = formatPetTypeLabel(pet.type);
+  const statusLabel =
+    pet.status.charAt(0).toUpperCase() + pet.status.slice(1).toLowerCase();
   const listedLabel =
     pet.listedDaysAgo === 0
       ? 'Listed today'
@@ -100,7 +116,7 @@ export function PetDetailPage(): JSX.Element {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Adopt ${pet.name} on PawsConnect`,
+          title: `${pet.name}, ${pet.breed || typeLabel} for adoption | PawsConnect`,
           text: `${pet.name} (${formatPetAge(pet.ageMonths)}) is looking for a home in ${pet.city}.`,
           url,
         });
@@ -258,26 +274,30 @@ export function PetDetailPage(): JSX.Element {
         {/* Left column: Photo Gallery */}
         <div className="lg:col-span-6 space-y-3">
           <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-stone-200 border border-stone-200 shadow-sm">
-            {activePhoto ? (
+            {activePhotoUrl && imgErrorIndex !== photoIndex ? (
               <img
-                src={activePhoto.url}
-                alt={`${pet.name} — ${pet.type}`}
+                src={activePhotoUrl}
+                alt={`${pet.name} — ${typeLabel}`}
+                onError={() => setImgErrorIndex(photoIndex)}
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="h-full w-full flex items-center justify-center text-stone-400">
-                <PawPrint className="h-16 w-16" />
+              <div className="h-full w-full flex flex-col items-center justify-center gap-2 text-stone-400 bg-stone-100">
+                <PawPrint className="h-14 w-14" />
+                <span className="text-sm font-medium text-stone-500">
+                  Photo unavailable
+                </span>
               </div>
             )}
 
             <span
-              className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold capitalize shadow ${
+              className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold shadow ${
                 pet.status === 'available'
                   ? 'bg-[#22C55E] text-white'
                   : 'bg-[#FACC15] text-stone-900'
               }`}
             >
-              {pet.status}
+              {statusLabel}
             </span>
 
             {photos.length > 1 && (
@@ -285,9 +305,10 @@ export function PetDetailPage(): JSX.Element {
                 <button
                   type="button"
                   aria-label="Previous photo"
-                  onClick={() =>
-                    setPhotoIndex((i) => (i - 1 + photos.length) % photos.length)
-                  }
+                  onClick={() => {
+                    setImgErrorIndex(null);
+                    setPhotoIndex((i) => (i - 1 + photos.length) % photos.length);
+                  }}
                   className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -295,9 +316,10 @@ export function PetDetailPage(): JSX.Element {
                 <button
                   type="button"
                   aria-label="Next photo"
-                  onClick={() =>
-                    setPhotoIndex((i) => (i + 1) % photos.length)
-                  }
+                  onClick={() => {
+                    setImgErrorIndex(null);
+                    setPhotoIndex((i) => (i + 1) % photos.length);
+                  }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
                 >
                   <ChevronRight className="h-5 w-5" />
@@ -308,24 +330,32 @@ export function PetDetailPage(): JSX.Element {
 
           {photos.length > 1 && (
             <div className="flex gap-2 overflow-x-auto pb-1">
-              {photos.map((photo, idx) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => setPhotoIndex(idx)}
-                  className={`h-16 w-20 shrink-0 rounded-xl overflow-hidden border-2 ${
-                    idx === photoIndex
-                      ? 'border-stone-900'
-                      : 'border-transparent opacity-65 hover:opacity-100'
-                  }`}
-                >
-                  <img
-                    src={photo.url}
-                    alt={`${pet.name} thumbnail ${idx + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
+              {photos.map((photo, idx) => {
+                const thumbUrl = resolvePhotoUrl(photo.url);
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => {
+                      setImgErrorIndex(null);
+                      setPhotoIndex(idx);
+                    }}
+                    className={`h-16 w-20 shrink-0 rounded-xl overflow-hidden border-2 bg-stone-100 ${
+                      idx === photoIndex
+                        ? 'border-stone-900'
+                        : 'border-transparent opacity-65 hover:opacity-100'
+                    }`}
+                  >
+                    {thumbUrl && (
+                      <img
+                        src={thumbUrl}
+                        alt={`${pet.name} thumbnail ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -338,8 +368,7 @@ export function PetDetailPage(): JSX.Element {
                 {pet.name}
               </h1>
               <p className="mt-1 text-stone-700 font-semibold">
-                {formatPetAge(pet.ageMonths)} ·{' '}
-                <span className="capitalize">{pet.type}</span>
+                {formatPetAge(pet.ageMonths)} · {typeLabel}
                 {pet.breed ? ` (${pet.breed})` : ''}
               </p>
               <p className="mt-1.5 flex items-center gap-1.5 text-sm text-stone-600">
@@ -410,8 +439,8 @@ export function PetDetailPage(): JSX.Element {
             <div className="flex items-center gap-2 text-stone-700">
               <ShieldCheck className="h-5 w-5 text-[#22C55E] shrink-0" />
               <span>
-                Free adoption only. Phone &amp; WhatsApp unlock after the owner
-                approves your visit.
+                Free adoption only. Phone numbers are shared only after a visit
+                request is approved.
               </span>
             </div>
             <Link
@@ -437,7 +466,7 @@ export function PetDetailPage(): JSX.Element {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#22C55E] hover:bg-green-600 text-white py-3.5 text-base font-bold shadow-sm transition-colors"
               >
                 <CalendarCheck className="h-5 w-5" />
-                Schedule a Visit!
+                Request a visit
               </button>
             ) : (
               <div className="rounded-full bg-amber-100 text-amber-900 py-3 text-center text-sm font-bold">
@@ -611,7 +640,7 @@ export function PetDetailPage(): JSX.Element {
               disabled={submittingRequest}
               className="w-full rounded-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-60 py-3 text-white font-bold"
             >
-              {submittingRequest ? 'Sending...' : 'Send Visit Request'}
+              {submittingRequest ? 'Sending...' : 'Request a visit'}
             </button>
           </form>
         </div>

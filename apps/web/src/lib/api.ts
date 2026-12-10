@@ -17,6 +17,28 @@ import type {
 
 const API_BASE = import.meta.env.VITE_API_URL ?? '/api/v1';
 
+export function resolvePhotoUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
+    return url;
+  }
+  if (url.startsWith('/uploads/') && API_BASE.startsWith('http')) {
+    const origin = API_BASE.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${url}`;
+  }
+  return url;
+}
+
+export function formatPetTypeLabel(type: string): string {
+  if (!type) return 'Pet';
+  return type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
+}
+
 export class ApiClientError extends Error {
   constructor(
     public readonly code: string,
@@ -30,10 +52,12 @@ export class ApiClientError extends Error {
 
 export interface AuthUser {
   id: string;
-  phone: string;
+  email: string | null;
+  phone: string | null;
   name: string | null;
   city: string | null;
   role: 'user' | 'admin';
+  emailVerified: boolean;
   phoneVerified: boolean;
   createdAt: string;
 }
@@ -183,19 +207,19 @@ export async function apiRequest<T>(
 }
 
 export const api = {
-  requestOtp: (phone: string) =>
+  requestOtp: (email: string) =>
     apiRequest<{ message: string; expiresInSeconds: number }>(
       '/auth/otp/request',
       {
         method: 'POST',
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ email }),
       },
     ),
 
-  verifyOtp: (phone: string, code: string) =>
+  verifyOtp: (email: string, code: string) =>
     apiRequest<{ user: AuthUser; needsOnboarding: boolean }>('/auth/otp/verify', {
       method: 'POST',
-      body: JSON.stringify({ phone, code }),
+      body: JSON.stringify({ email, code }),
     }),
 
   logout: () =>

@@ -21,8 +21,15 @@ import {
   type VaccinatedStatus,
 } from '@pawsconnect/shared';
 import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from 'lucide-react';
-import { api, ApiClientError, type PetPhoto } from '../lib/api';
+import {
+  api,
+  ApiClientError,
+  formatPetTypeLabel,
+  resolvePhotoUrl,
+  type PetPhoto,
+} from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 interface LocalPreview {
   file: File;
@@ -32,6 +39,9 @@ interface LocalPreview {
 export function ListPetPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const isEditMode = Boolean(id);
+  useDocumentTitle(
+    isEditMode ? 'Edit Listing | PawsConnect' : 'List a Pet | PawsConnect',
+  );
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -324,7 +334,7 @@ export function ListPetPage(): JSX.Element {
                     className="relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100"
                   >
                     <img
-                      src={photo.url}
+                      src={resolvePhotoUrl(photo.url) ?? photo.url}
                       alt={`Uploaded pet ${idx + 1}`}
                       className="aspect-square w-full object-cover"
                     />
@@ -684,10 +694,10 @@ export function ListPetPage(): JSX.Element {
           <div className="space-y-4">
             <div className="rounded-2xl bg-stone-50 border border-stone-200 p-4 space-y-2 text-sm">
               <p className="font-display text-xl font-bold">{name}</p>
-              <p className="capitalize">
-                {type}
+              <p>
+                {formatPetTypeLabel(type)}
                 {breed ? ` (${breed})` : ''} · {formatPetAge(totalAgeMonths)} ·{' '}
-                {gender}
+                <span className="capitalize">{gender}</span>
               </p>
               <p>
                 Vaccinated: <strong className="capitalize">{vaccinated}</strong>{' '}

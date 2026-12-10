@@ -20,10 +20,12 @@ export interface JwtPayload {
 
 export interface AuthUserView {
   id: string;
-  phone: string;
+  email: string | null;
+  phone: string | null;
   name: string | null;
   city: string | null;
   role: 'user' | 'admin';
+  emailVerified: boolean;
   phoneVerified: boolean;
   createdAt: Date;
 }
@@ -42,10 +44,12 @@ export function getJwtSecret(): string {
 export function toAuthUserView(user: User): AuthUserView {
   return {
     id: user.id,
+    email: user.email,
     phone: user.phone,
     name: user.name,
     city: user.city,
     role: user.role,
+    emailVerified: user.emailVerified,
     phoneVerified: user.phoneVerified,
     createdAt: user.createdAt,
   };
@@ -58,24 +62,26 @@ export class AuthService {
     @Inject(OTP_SENDER) private readonly otpSender: OtpSender,
   ) {}
 
-  private hashOtp(phone: string, code: string): string {
+  private hashOtp(email: string, code: string): string {
     return createHmac('sha256', getJwtSecret())
-      .update(`${phone}:${code}`)
+      .update(`${email}:${code}`)
       .digest('hex');
   }
 
-  private verifyOtpHash(phone: string, code: string, expectedHex: string): boolean {
-    const actual = Buffer.from(this.hashOtp(phone, code), 'hex');
+  private verifyOtpHash(email: string, code: string, expectedHex: string): boolean {
+    const actual = Buffer.from(this.hashOtp(email, code), 'hex');
     const expected = Buffer.from(expectedHex, 'hex');
     if (actual.length !== expected.length) return false;
     return timingSafeEqual(actual, expected);
   }
 
-  async requestOtp(phone: string): Promise<{ message: string; expiresInSeconds: number }> {
+  async requestOtp(
+    email: string,
+  ): Promise<{ message: string; expiresInSeconds: number }> {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const recentCount = await this.prisma.otpCode.count({
       where: {
-        phone,
+        email,
         createdAt: { gte: oneHourAgo },
       },
     });
@@ -89,23 +95,23 @@ export class AuthService {
     }
 
     const code = String(randomInt(100000, 1000000));
-    const codeHash = this.hashOtp(phone, code);
+    const codeHash = this.hashOtp(email, code);
     const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
     await this.prisma.otpCode.updateMany({
-      where: { phone, usedAt: null },
+      where: { email, usedAt: null },
       data: { usedAt: new Date() },
     });
 
     await this.prisma.otpCode.create({
       data: {
-        phone,
+        email,
         codeHash,
         expiresAt,
       },
     });
 
-    await this.otpSender.sendOtp(phone, code);
+    await this.otpSender.sendOtp(email, code);
 
     return {
       message: 'OTP sent.',
@@ -114,13 +120,13 @@ export class AuthService {
   }
 
   async verifyOtp(
-    phone: string,
+    email: string,
     code: string,
   ): Promise<{ token: string; user: AuthUserView; needsOnboarding: boolean }> {
     const now = new Date();
     const otpRecord = await this.prisma.otpCode.findFirst({
       where: {
-        phone,
+        email,
         usedAt: null,
         expiresAt: { gt: now },
       },
@@ -147,7 +153,7 @@ export class AuthService {
       );
     }
 
-    const valid = this.verifyOtpHash(phone, code, otpRecord.codeHash);
+    const valid = this.verifyOtpHash(email, code, otpRecord.codeHash);
     if (!valid) {
       const nextAttempts = otpRecord.attempts + 1;
       await this.prisma.otpCode.update({
@@ -178,7 +184,7 @@ export class AuthService {
       data: { usedAt: now },
     });
 
-    const existing = await this.prisma.user.findUnique({ where: { phone } });
+    const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing?.isBlocked) {
       throw new AppError(
         'ACCOUNT_BLOCKED',
@@ -197,12 +203,12 @@ export class AuthService {
     const user = existing
       ? await this.prisma.user.update({
           where: { id: existing.id },
-          data: { phoneVerified: true },
+          data: { emailVerified: true },
         })
       : await this.prisma.user.create({
           data: {
-            phone,
-            phoneVerified: true,
+            email,
+            emailVerified: true,
           },
         });
 
@@ -212,7 +218,7 @@ export class AuthService {
     return {
       token,
       user: toAuthUserView(user),
-      needsOnboarding: !user.name || !user.city,
+      needsOnboarding: !user.name || !user.city || !user.phone,
     };
   }
 

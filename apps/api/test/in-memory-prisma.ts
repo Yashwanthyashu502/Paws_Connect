@@ -37,27 +37,30 @@ export class InMemoryPrismaService {
     findUnique: async ({
       where,
     }: {
-      where: { id?: string; phone?: string };
+      where: { id?: string; phone?: string; email?: string };
     }): Promise<User | null> => {
       const found = this.users.find(
         (u) =>
           (where.id !== undefined && u.id === where.id) ||
-          (where.phone !== undefined && u.phone === where.phone),
+          (where.phone !== undefined && u.phone === where.phone) ||
+          (where.email !== undefined && u.email === where.email),
       );
       return found ? clone(found) : null;
     },
     create: async ({
       data,
     }: {
-      data: Partial<User> & { phone: string };
+      data: Partial<User>;
     }): Promise<User> => {
       const now = new Date();
       const user: User = {
         id: data.id ?? randomUUID(),
-        phone: data.phone,
+        email: data.email ?? null,
+        phone: data.phone ?? null,
         name: data.name ?? null,
         city: data.city ?? null,
         role: data.role ?? 'user',
+        emailVerified: data.emailVerified ?? false,
         phoneVerified: data.phoneVerified ?? false,
         isBlocked: data.isBlocked ?? false,
         deletedAt: data.deletedAt ?? null,
@@ -90,24 +93,26 @@ export class InMemoryPrismaService {
     count: async ({
       where,
     }: {
-      where: { phone: string; createdAt?: { gte: Date } };
+      where: { email?: string; phone?: string; createdAt?: { gte: Date } };
     }): Promise<number> => {
       return this.otpCodes.filter(
         (o) =>
-          o.phone === where.phone &&
+          (where.email === undefined || o.email === where.email) &&
+          (where.phone === undefined || o.phone === where.phone) &&
           (!where.createdAt?.gte || o.createdAt >= where.createdAt.gte),
       ).length;
     },
     findFirst: async ({
       where,
     }: {
-      where: { phone: string; usedAt: null; expiresAt?: { gt: Date } };
+      where: { email?: string; phone?: string; usedAt: null; expiresAt?: { gt: Date } };
       orderBy?: { createdAt: 'desc' | 'asc' };
     }): Promise<OtpCode | null> => {
       const matches = this.otpCodes
         .filter(
           (o) =>
-            o.phone === where.phone &&
+            (where.email === undefined || o.email === where.email) &&
+            (where.phone === undefined || o.phone === where.phone) &&
             o.usedAt === null &&
             (!where.expiresAt?.gt || o.expiresAt > where.expiresAt.gt),
         )
@@ -117,11 +122,12 @@ export class InMemoryPrismaService {
     create: async ({
       data,
     }: {
-      data: { phone: string; codeHash: string; expiresAt: Date };
+      data: { email?: string; phone?: string; codeHash: string; expiresAt: Date };
     }): Promise<OtpCode> => {
       const record: OtpCode = {
         id: randomUUID(),
-        phone: data.phone,
+        email: data.email ?? null,
+        phone: data.phone ?? null,
         codeHash: data.codeHash,
         attempts: 0,
         expiresAt: data.expiresAt,
@@ -147,12 +153,14 @@ export class InMemoryPrismaService {
       where,
       data,
     }: {
-      where: { phone: string; usedAt: null };
+      where: { email?: string; phone?: string; usedAt: null };
       data: Partial<OtpCode>;
     }): Promise<{ count: number }> => {
       let count = 0;
       this.otpCodes = this.otpCodes.map((o) => {
-        if (o.phone === where.phone && o.usedAt === null) {
+        const matchEmail = where.email === undefined || o.email === where.email;
+        const matchPhone = where.phone === undefined || o.phone === where.phone;
+        if (matchEmail && matchPhone && o.usedAt === null) {
           count += 1;
           return { ...o, ...data };
         }

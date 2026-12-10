@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import type { UpdateProfileInput } from '@pawsconnect/shared';
+import { AppError } from '../common/app-error';
 import { PrismaService } from '../prisma/prisma.service';
 import { toAuthUserView, type AuthUserView } from '../auth/auth.service';
 
@@ -11,11 +12,23 @@ export class UsersService {
     userId: string,
     input: UpdateProfileInput,
   ): Promise<AuthUserView> {
+    const existingWithPhone = await this.prisma.user.findUnique({
+      where: { phone: input.phone },
+    });
+    if (existingWithPhone && existingWithPhone.id !== userId) {
+      throw new AppError(
+        'PHONE_IN_USE',
+        'This mobile number is already linked to another account.',
+        HttpStatus.CONFLICT,
+      );
+    }
+
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: {
         name: input.name,
         city: input.city,
+        phone: input.phone,
       },
     });
     return toAuthUserView(updated);

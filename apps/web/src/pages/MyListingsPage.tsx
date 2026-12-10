@@ -4,7 +4,14 @@ import { Link } from 'react-router-dom';
 import { formatPetAge, type PetStatus } from '@pawsconnect/shared';
 import { Check, ChevronDown, ChevronUp, PlusCircle, X } from 'lucide-react';
 import { ApprovedContactButtons } from '../components/ApprovedContactButtons';
-import { api, ApiClientError, type MyPetItem } from '../lib/api';
+import {
+  api,
+  ApiClientError,
+  formatPetTypeLabel,
+  resolvePhotoUrl,
+  type MyPetItem,
+} from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 function PetRequestsPanel({
   pet,
@@ -168,6 +175,7 @@ function PetRequestsPanel({
 }
 
 export function MyListingsPage(): JSX.Element {
+  useDocumentTitle('My Listings | PawsConnect');
   const queryClient = useQueryClient();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -256,8 +264,8 @@ export function MyListingsPage(): JSX.Element {
                   <div className="h-16 w-16 rounded-2xl overflow-hidden bg-stone-200 shrink-0">
                     {pet.firstPhotoUrl && (
                       <img
-                        src={pet.firstPhotoUrl}
-                        alt={`${pet.name} — ${pet.type}`}
+                        src={resolvePhotoUrl(pet.firstPhotoUrl) ?? pet.firstPhotoUrl}
+                        alt={`${pet.name} — ${formatPetTypeLabel(pet.type)}`}
                         className="h-full w-full object-cover"
                       />
                     )}

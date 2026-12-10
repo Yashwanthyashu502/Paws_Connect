@@ -61,10 +61,12 @@ enum UserRole {
 
 model User {
   id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phone         String    @unique @db.VarChar(15)
+  email         String?   @unique @db.VarChar(255)
+  phone         String?   @unique @db.VarChar(15)
   name          String?   @db.VarChar(60)
   city          String?   @db.VarChar(40)
   role          UserRole  @default(user)
+  emailVerified Boolean   @default(false) @map("email_verified")
   phoneVerified Boolean   @default(false) @map("phone_verified")
   isBlocked     Boolean   @default(false) @map("is_blocked")
   deletedAt     DateTime? @map("deleted_at") @db.Timestamptz()
@@ -80,13 +82,15 @@ model User {
 
 model OtpCode {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phone     String    @db.VarChar(15)
+  email     String?   @db.VarChar(255)
+  phone     String?   @db.VarChar(15)
   codeHash  String    @map("code_hash")
   attempts  Int       @default(0)
   expiresAt DateTime  @map("expires_at") @db.Timestamptz()
   usedAt    DateTime? @map("used_at") @db.Timestamptz()
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
 
+  @@index([email, createdAt(sort: Desc)])
   @@index([phone, createdAt(sort: Desc)])
   @@map("otp_codes")
 }

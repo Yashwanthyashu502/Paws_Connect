@@ -23,13 +23,13 @@ describe('normalizeIndianPhone', () => {
 });
 
 describe('RequestOtpSchema', () => {
-  it('normalizes valid phone', () => {
-    const parsed = RequestOtpSchema.parse({ phone: '9876543210' });
-    expect(parsed.phone).toBe('+919876543210');
+  it('normalizes valid email', () => {
+    const parsed = RequestOtpSchema.parse({ email: '  Yashu@Example.com ' });
+    expect(parsed.email).toBe('yashu@example.com');
   });
 
-  it('rejects non-Indian phone', () => {
-    expect(() => RequestOtpSchema.parse({ phone: '5551234567' })).toThrow();
+  it('rejects invalid email', () => {
+    expect(() => RequestOtpSchema.parse({ email: 'not-an-email' })).toThrow();
   });
 });
 

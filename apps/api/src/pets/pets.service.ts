@@ -130,11 +130,18 @@ export class PetsService {
   }
 
   async createPet(user: User, input: CreatePetInput): Promise<PetDetailView> {
-    if (!user.phoneVerified) {
+    if (!user.emailVerified && !user.phoneVerified) {
       throw new AppError(
-        'PHONE_NOT_VERIFIED',
-        'Verify your phone number before posting a pet.',
+        'ACCOUNT_NOT_VERIFIED',
+        'Verify your email before posting a pet.',
         HttpStatus.FORBIDDEN,
+      );
+    }
+    if (!user.name || !user.city || !user.phone) {
+      throw new AppError(
+        'PROFILE_INCOMPLETE',
+        'Complete your profile (name, city, and mobile number) before posting a pet.',
+        HttpStatus.BAD_REQUEST,
       );
     }
 

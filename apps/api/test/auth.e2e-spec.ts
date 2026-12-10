@@ -9,15 +9,15 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { InMemoryPrismaService } from './in-memory-prisma';
 
 class MemoryOtpSender implements OtpSender {
-  public sent: Array<{ phone: string; code: string }> = [];
+  public sent: Array<{ email: string; code: string }> = [];
 
-  async sendOtp(phone: string, code: string): Promise<void> {
-    this.sent.push({ phone, code });
+  async sendOtp(email: string, code: string): Promise<void> {
+    this.sent.push({ email, code });
   }
 
-  lastCodeFor(phone: string): string {
-    const entry = [...this.sent].reverse().find((s) => s.phone === phone);
-    if (!entry) throw new Error(`No OTP sent for ${phone}`);
+  lastCodeFor(email: string): string {
+    const entry = [...this.sent].reverse().find((s) => s.email === email);
+    if (!entry) throw new Error(`No OTP sent for ${email}`);
     return entry.code;
   }
 }
@@ -51,42 +51,50 @@ describe('Auth & Profile /me (e2e)', () => {
     await app.close();
   });
 
-  it('rejects invalid Indian mobile numbers', async () => {
+  it('rejects invalid email addresses', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/auth/otp/request')
-      .send({ phone: '1234567890' })
+      .send({ email: 'not-an-email' })
       .expect(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('verifies OTP, sets httpOnly cookie, onboards user, logs out, and soft deletes', async () => {
+  it('verifies Email OTP, sets httpOnly cookie, onboards user with Indian mobile, logs out, and soft deletes', async () => {
     const agent = request.agent(app.getHttpServer());
+    const email = 'yash@example.com';
 
     await agent
       .post('/api/v1/auth/otp/request')
-      .send({ phone: '9876543210' })
+      .send({ email })
       .expect(200);
 
-    const code = otpSender.lastCodeFor('+919876543210');
+    const code = otpSender.lastCodeFor(email);
 
     const verifyRes = await agent
       .post('/api/v1/auth/otp/verify')
-      .send({ phone: '9876543210', code })
+      .send({ email, code })
       .expect(200);
 
     expect(verifyRes.body.needsOnboarding).toBe(true);
-    expect(verifyRes.body.user.phoneVerified).toBe(true);
+    expect(verifyRes.body.user.emailVerified).toBe(true);
     expect(verifyRes.headers['set-cookie']?.[0]).toContain('HttpOnly');
+
+    // Invalid Indian mobile rejected during onboarding
+    await agent
+      .patch('/api/v1/me')
+      .send({ name: 'Yashwanth S', city: 'Mangaluru', phone: '12345' })
+      .expect(400);
 
     const patchRes = await agent
       .patch('/api/v1/me')
-      .send({ name: 'Yashwanth S', city: 'Mangaluru' })
+      .send({ name: 'Yashwanth S', city: 'Mangaluru', phone: '9876543210' })
       .expect(200);
     expect(patchRes.body.user.name).toBe('Yashwanth S');
     expect(patchRes.body.user.city).toBe('Mangaluru');
+    expect(patchRes.body.user.phone).toBe('+919876543210');
 
     const meRes = await agent.get('/api/v1/me').expect(200);
-    expect(meRes.body.user.name).toBe('Yashwanth S');
+    expect(meRes.body.user.email).toBe(email);
 
     await agent.post('/api/v1/auth/logout').expect(200);
     await agent.get('/api/v1/me').expect(401);
@@ -94,12 +102,12 @@ describe('Auth & Profile /me (e2e)', () => {
     // Log back in and test soft delete removes active pets
     await agent
       .post('/api/v1/auth/otp/request')
-      .send({ phone: '9876543210' })
+      .send({ email })
       .expect(200);
-    const code2 = otpSender.lastCodeFor('+919876543210');
+    const code2 = otpSender.lastCodeFor(email);
     const login2 = await agent
       .post('/api/v1/auth/otp/verify')
-      .send({ phone: '9876543210', code: code2 })
+      .send({ email, code: code2 })
       .expect(200);
     expect(login2.body.needsOnboarding).toBe(false);
 
@@ -128,47 +136,47 @@ describe('Auth & Profile /me (e2e)', () => {
   });
 
   it('invalidates OTP after 5 wrong attempts', async () => {
+    const email = 'attempts@example.com';
     await request(app.getHttpServer())
       .post('/api/v1/auth/otp/request')
-      .send({ phone: '9876500001' })
+      .send({ email })
       .expect(200);
 
-    const realCode = otpSender.lastCodeFor('+919876500001');
+    const realCode = otpSender.lastCodeFor(email);
     const wrongCode = realCode === '000000' ? '111111' : '000000';
 
     for (let i = 0; i < 4; i++) {
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/otp/verify')
-        .send({ phone: '9876500001', code: wrongCode })
+        .send({ email, code: wrongCode })
         .expect(400);
       expect(res.body.error.code).toBe('OTP_INVALID');
     }
 
     const fifth = await request(app.getHttpServer())
       .post('/api/v1/auth/otp/verify')
-      .send({ phone: '9876500001', code: wrongCode })
+      .send({ email, code: wrongCode })
       .expect(400);
     expect(fifth.body.error.code).toBe('OTP_MAX_ATTEMPTS');
 
-    // Real code must now also fail because OTP was invalidated
     await request(app.getHttpServer())
       .post('/api/v1/auth/otp/verify')
-      .send({ phone: '9876500001', code: realCode })
+      .send({ email, code: realCode })
       .expect(400);
   });
 
-  it('rate limits after 5 OTP requests per number per hour', async () => {
-    const phone = '9876500002';
+  it('rate limits after 5 OTP requests per email per hour', async () => {
+    const email = 'ratelimit@example.com';
     for (let i = 0; i < 5; i++) {
       await request(app.getHttpServer())
         .post('/api/v1/auth/otp/request')
-        .send({ phone })
+        .send({ email })
         .expect(200);
     }
 
     const res = await request(app.getHttpServer())
       .post('/api/v1/auth/otp/request')
-      .send({ phone })
+      .send({ email })
       .expect(429);
     expect(res.body.error.code).toBe('OTP_RATE_LIMITED');
   });

@@ -54,9 +54,9 @@
   2. Create a public Storage bucket named `pet-photos`.
   3. Run `pnpm db:migrate` against your Supabase database.
 - **API (`apps/api` on Render):**
-  - Build command: `pnpm install && pnpm --filter @pawsconnect/shared build && pnpm --filter @pawsconnect/api db:generate && pnpm --filter @pawsconnect/api build`
+  - Build command: `pnpm install --frozen-lockfile --prod=false && pnpm --filter @pawsconnect/shared build && pnpm --filter @pawsconnect/api db:generate && pnpm --filter @pawsconnect/api build`
   - Start command: `node apps/api/dist/main.js`
-  - Set `NODE_ENV=production`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `WEB_ORIGIN`, `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=pet-photos`.
+  - Set `NODE_ENV=production`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `WEB_ORIGIN`, `OTP_PROVIDER=resend`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=pet-photos`.
 - **Web (`apps/web` on Vercel or Netlify):**
   - Build command: `pnpm --filter @pawsconnect/shared build && pnpm --filter @pawsconnect/web build`
   - Output directory: `apps/web/dist`

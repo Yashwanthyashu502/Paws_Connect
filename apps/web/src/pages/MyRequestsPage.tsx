@@ -2,9 +2,16 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ApprovedContactButtons } from '../components/ApprovedContactButtons';
-import { api, ApiClientError } from '../lib/api';
+import {
+  api,
+  ApiClientError,
+  formatPetTypeLabel,
+  resolvePhotoUrl,
+} from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function MyRequestsPage(): JSX.Element {
+  useDocumentTitle('My Visit Requests | PawsConnect');
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -80,8 +87,8 @@ export function MyRequestsPage(): JSX.Element {
                 <div className="h-14 w-14 rounded-2xl overflow-hidden bg-stone-200 shrink-0">
                   {req.petFirstPhotoUrl && (
                     <img
-                      src={req.petFirstPhotoUrl}
-                      alt={`${req.petName} — ${req.petType}`}
+                      src={resolvePhotoUrl(req.petFirstPhotoUrl) ?? req.petFirstPhotoUrl}
+                      alt={`${req.petName} — ${formatPetTypeLabel(req.petType)}`}
                       className="h-full w-full object-cover"
                     />
                   )}

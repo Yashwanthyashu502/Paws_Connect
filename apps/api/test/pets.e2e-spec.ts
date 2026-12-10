@@ -35,16 +35,17 @@ async function loginAgent(
   phone: string,
   name: string,
 ) {
+  const email = `${phone}@example.com`;
   const agent = request.agent(app.getHttpServer());
-  await agent.post('/api/v1/auth/otp/request').send({ phone }).expect(200);
-  const code = otpSender.codes.get(`+91${phone}`)!;
+  await agent.post('/api/v1/auth/otp/request').send({ email }).expect(200);
+  const code = otpSender.codes.get(email)!;
   await agent
     .post('/api/v1/auth/otp/verify')
-    .send({ phone, code })
+    .send({ email, code })
     .expect(200);
   await agent
     .patch('/api/v1/me')
-    .send({ name, city: 'Mangaluru' })
+    .send({ name, city: 'Mangaluru', phone })
     .expect(200);
   return agent;
 }

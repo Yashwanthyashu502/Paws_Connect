@@ -13,6 +13,7 @@ import { MapPin, PawPrint, PlusCircle, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PetCard } from '../components/PetCard';
 import { api } from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 const TYPE_PILLS: Array<{ value: '' | PetType; label: string }> = [
   { value: '', label: 'All Pets' },
@@ -27,6 +28,8 @@ export function BrowsePage(): JSX.Element {
   const [type, setType] = useState<'' | PetType>('');
   const [age, setAge] = useState<'' | AgeRange>('');
   const [page, setPage] = useState(1);
+
+  useDocumentTitle(`Browse Pets in ${city} | PawsConnect`);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['pets', 'browse', city, type, age, page],
@@ -49,8 +52,7 @@ export function BrowsePage(): JSX.Element {
             Browse Pets in {city}
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            100% free adoption &amp; rehoming. Verified owners, zero selling
-            fees.
+            Always free. Pets are never sold here.
           </p>
         </div>
 

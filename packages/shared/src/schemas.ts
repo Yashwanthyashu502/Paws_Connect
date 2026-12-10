@@ -41,12 +41,19 @@ export const IndianPhoneSchema = z
     return normalized;
   });
 
+export const EmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email('Enter a valid email address.')
+  .max(255, 'Email must be 255 characters or fewer.');
+
 export const RequestOtpSchema = z.object({
-  phone: IndianPhoneSchema,
+  email: EmailSchema,
 });
 
 export const VerifyOtpSchema = z.object({
-  phone: IndianPhoneSchema,
+  email: EmailSchema,
   code: z
     .string()
     .trim()
@@ -62,6 +69,7 @@ export const UpdateProfileSchema = z.object({
     .min(2, 'Name must be at least 2 characters.')
     .max(60, 'Name must be 60 characters or fewer.'),
   city: CitySchema,
+  phone: IndianPhoneSchema,
 });
 
 const NoPriceReasonSchema = z

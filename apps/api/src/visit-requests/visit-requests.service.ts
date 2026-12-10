@@ -59,6 +59,14 @@ export class VisitRequestsService {
     user: User,
     input: CreateVisitRequestInput,
   ): Promise<MyVisitRequestView> {
+    if (!user.name || !user.phone) {
+      throw new AppError(
+        'PROFILE_INCOMPLETE',
+        'Complete your profile with your name and mobile number before requesting a visit.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const pet = await this.prisma.pet.findUnique({
       where: { id: petId },
       include: {
@@ -380,7 +388,7 @@ export class VisitRequestsService {
     }
 
     const otherParty = isOwner ? req.requester : req.pet.owner;
-    if (!otherParty) {
+    if (!otherParty || !otherParty.phone) {
       throw new AppError(
         'USER_NOT_FOUND',
         'Contact information unavailable.',

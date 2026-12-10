@@ -1,4 +1,12 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import {
   RequestOtpSchema,
@@ -8,7 +16,11 @@ import {
 } from '@pawsconnect/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { AuthGuard } from './auth.guards';
-import { AuthService, SESSION_COOKIE_NAME } from './auth.service';
+import {
+  AuthService,
+  SESSION_COOKIE_NAME,
+  type AuthUserView,
+} from './auth.service';
 
 @Controller('auth')
 export class AuthController {
@@ -19,7 +31,7 @@ export class AuthController {
   async requestOtp(
     @Body(new ZodValidationPipe(RequestOtpSchema)) body: RequestOtpInput,
   ): Promise<{ message: string; expiresInSeconds: number }> {
-    return this.authService.requestOtp(body.phone);
+    return this.authService.requestOtp(body.email);
   }
 
   @Post('otp/verify')
@@ -27,8 +39,8 @@ export class AuthController {
   async verifyOtp(
     @Body(new ZodValidationPipe(VerifyOtpSchema)) body: VerifyOtpInput,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ user: ReturnType<AuthService['verifyOtp']> extends Promise<infer R> ? R extends { user: infer U } ? U : never : never; needsOnboarding: boolean }> {
-    const result = await this.authService.verifyOtp(body.phone, body.code);
+  ): Promise<{ user: AuthUserView; needsOnboarding: boolean }> {
+    const result = await this.authService.verifyOtp(body.email, body.code);
     res.cookie(
       SESSION_COOKIE_NAME,
       result.token,

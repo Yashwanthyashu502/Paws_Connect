@@ -23,6 +23,7 @@ function renderWithRoute(initialPath: string) {
 
 describe('PawsConnect Web', () => {
   beforeEach(() => {
+    vi.stubGlobal('scrollTo', vi.fn());
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
@@ -35,6 +36,33 @@ describe('PawsConnect Web', () => {
             { status: 401, headers: { 'Content-Type': 'application/json' } },
           );
         }
+        if (url.includes('/pets/11111111-1111-4111-8111-111111111111')) {
+          return new Response(
+            JSON.stringify({
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Poppy',
+              type: 'dog',
+              breed: 'Husky',
+              ageMonths: 3,
+              gender: 'male',
+              vaccinated: 'yes',
+              neutered: 'no',
+              temperament: ['friendly'],
+              reason: 'Looking for a loving home in Mangaluru.',
+              city: 'Mangaluru',
+              area: 'Kadri',
+              status: 'available',
+              adoptedAt: null,
+              createdAt: new Date().toISOString(),
+              listedDaysAgo: 1,
+              ownerFirstName: 'Yashwanth',
+              photos: [],
+              isOwner: false,
+              hasPendingRequest: false,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
         if (url.includes('/pets')) {
           return new Response(
             JSON.stringify({
@@ -43,9 +71,9 @@ describe('PawsConnect Web', () => {
                   id: '11111111-1111-4111-8111-111111111111',
                   name: 'Poppy',
                   type: 'dog',
-                  breed: 'Indie',
-                  ageMonths: 4,
-                  gender: 'female',
+                  breed: 'Husky',
+                  ageMonths: 3,
+                  gender: 'male',
                   city: 'Mangaluru',
                   area: 'Kadri',
                   status: 'available',
@@ -66,34 +94,48 @@ describe('PawsConnect Web', () => {
     );
   });
 
-  it('renders HomePage headline and How it works timeline', async () => {
+  it('renders HomePage headline, How it works, and capitalized pet card tag', async () => {
     renderWithRoute('/');
     expect(screen.getByText(/Adopt\./i)).toBeInTheDocument();
     expect(screen.getByText(/Don't Buy\./i)).toBeInTheDocument();
     expect(screen.getByText(/How it works/i)).toBeInTheDocument();
     expect(await screen.findByText('Poppy')).toBeInTheDocument();
+    expect(screen.getByText('Dog')).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
-  it('shows inline error for invalid Indian mobile number on LoginPage', async () => {
+  it('sets per-page document title and consistent Request a visit CTA on PetDetailPage', async () => {
+    renderWithRoute('/pets/11111111-1111-4111-8111-111111111111');
+    expect(
+      await screen.findByRole('button', { name: /Request a visit/i }),
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Poppy, Husky for adoption | PawsConnect');
+  });
+
+  it('shows inline error for invalid email address on LoginPage', async () => {
     const user = userEvent.setup();
     renderWithRoute('/login');
 
-    const input = screen.getByLabelText(/Indian Mobile Number/i);
-    await user.type(input, '12345');
-    await user.click(screen.getByRole('button', { name: /Send OTP/i }));
+    const input = screen.getByLabelText(/Email Address/i);
+    await user.type(input, 'not-an-email');
+    await user.click(
+      screen.getByRole('button', { name: /Send Verification Code/i }),
+    );
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /10-digit Indian mobile number/i,
+        /valid email address/i,
       );
     });
   });
 
-  it('renders Safety Guide page with free-adoption rules', () => {
+  it('renders Safety Guide page with updated copy', () => {
     renderWithRoute('/safety');
     expect(screen.getByText(/PawsConnect Safety Guide/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Never pay any “fee” upfront/i),
+      screen.getByText(
+        /Phone numbers are shared only after a visit request is approved/i,
+      ),
     ).toBeInTheDocument();
   });
 });
